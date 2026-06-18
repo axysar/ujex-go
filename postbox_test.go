@@ -60,7 +60,7 @@ func TestSend_HappyPath(t *testing.T) {
 	})
 	defer srv.Close()
 
-	resp, err := c.Send(context.Background(), SendParams{To: []string{"a@b.c"}, Subject: "hi", Body: "hello"})
+	resp, err := c.Send(context.Background(), SendParams{To: []string{"a@b.c"}, Subject: "hi", Body: "hello", SessionID: "sess_test"})
 	if err != nil {
 		t.Fatalf("Send err: %v", err)
 	}
@@ -83,6 +83,9 @@ func TestSend_HappyPath(t *testing.T) {
 	if dataMap["subject"] != "hi" {
 		t.Errorf("subject not forwarded")
 	}
+	if dataMap["sessionId"] != "sess_test" {
+		t.Errorf("sessionId not forwarded")
+	}
 }
 
 func TestSend_RequireHuman(t *testing.T) {
@@ -93,7 +96,7 @@ func TestSend_RequireHuman(t *testing.T) {
 	})
 	defer srv.Close()
 
-	if _, err := c.Send(context.Background(), SendParams{To: []string{"a@b.c"}, Subject: "s", Body: "b", RequireHuman: true}); err != nil {
+	if _, err := c.Send(context.Background(), SendParams{To: []string{"a@b.c"}, Subject: "s", Body: "b", SessionID: "sess_test", RequireHuman: true}); err != nil {
 		t.Fatal(err)
 	}
 	data := payload["data"].(map[string]interface{})
@@ -109,7 +112,7 @@ func TestSend_RespectsCallerIdempotency(t *testing.T) {
 		_, _ = w.Write([]byte(`{"result":{"id":"x","status":"queued"}}`))
 	})
 	defer srv.Close()
-	if _, err := c.Send(context.Background(), SendParams{To: []string{"a@b.c"}, Subject: "s", Body: "b", IdempotencyKey: "caller-42"}); err != nil {
+	if _, err := c.Send(context.Background(), SendParams{To: []string{"a@b.c"}, Subject: "s", Body: "b", SessionID: "sess_test", IdempotencyKey: "caller-42"}); err != nil {
 		t.Fatal(err)
 	}
 	if seen != "caller-42" {
@@ -139,7 +142,7 @@ func TestClassifyErrors(t *testing.T) {
 			})
 			defer srv.Close()
 			c.maxRetries = 0
-			_, err := c.Send(context.Background(), SendParams{To: []string{"a@b.c"}, Subject: "s", Body: "b"})
+			_, err := c.Send(context.Background(), SendParams{To: []string{"a@b.c"}, Subject: "s", Body: "b", SessionID: "sess_test"})
 			if err == nil {
 				t.Fatalf("expected error")
 			}
@@ -168,7 +171,7 @@ func TestRetries_On429(t *testing.T) {
 	defer srv.Close()
 	c.maxRetries = 5
 
-	resp, err := c.Send(context.Background(), SendParams{To: []string{"a@b.c"}, Subject: "s", Body: "b"})
+	resp, err := c.Send(context.Background(), SendParams{To: []string{"a@b.c"}, Subject: "s", Body: "b", SessionID: "sess_test"})
 	if err != nil {
 		t.Fatalf("expected success after retries: %v", err)
 	}

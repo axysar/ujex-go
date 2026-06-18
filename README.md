@@ -29,6 +29,7 @@ func main() {
 		To:           []string{"alice@vendor.com"},
 		Subject:      "Re: invoice",
 		Body:         "On it — sending by Friday.",
+		SessionID:    "sess_run_20260618_001",
 		RequireHuman: true,
 	})
 	if err != nil {
@@ -53,6 +54,10 @@ func main() {
 | `postbox.PlusAddress(baseInbox, taskID)` | Build `base+task@domain`. |
 | `postbox.ParsePlusAddress(addr)` | Split into `(base, taskID, domain, ok)`. |
 | `postbox.VerifySignature(rawBody, signature, secret)` | Timing-safe HMAC-SHA256 check on inbound webhooks. |
+
+Generate one stable `SessionID` per agent run and pass it to every outbound
+send. Ujex uses it for prompt-injection poisoning, exfiltration checks, and
+budget preflight.
 
 ## Error classification
 

@@ -10,6 +10,7 @@
 //	    To:      []string{"alice@vendor.com"},
 //	    Subject: "Re: quote",
 //	    Body:    "on it.",
+//	    SessionID: "sess_run_20260618_001",
 //	})
 package postbox
 
@@ -50,7 +51,7 @@ const (
 
 	defaultIdentityToolkitURL = "https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken"
 
-	sdkUserAgent = "ujex-postbox-go/0.1.0"
+	sdkUserAgent = "ujex-postbox-go/0.2.0"
 )
 
 // Options configures a Client. DeviceKey is required; AgentID can be supplied
@@ -126,6 +127,7 @@ type SendParams struct {
 	To             []string
 	Subject        string
 	Body           string
+	SessionID      string
 	ThreadKey      string
 	RequireHuman   bool
 	IdempotencyKey string
@@ -234,17 +236,18 @@ func IsRateLimited(err error) bool {
 // When RequireHuman is true, the send returns waiting_approval; dispatch
 // happens after app/dashboard approval.
 func (c *Client) Send(ctx context.Context, p SendParams) (*SendResult, error) {
-	if len(p.To) == 0 || p.Subject == "" {
-		return nil, fmt.Errorf("postbox: To and Subject are required")
+	if len(p.To) == 0 || p.Subject == "" || p.SessionID == "" {
+		return nil, fmt.Errorf("postbox: To, Subject, and SessionID are required")
 	}
 	agentID, err := c.resolveAgentID(p.AgentID)
 	if err != nil {
 		return nil, err
 	}
 	body := map[string]interface{}{
-		"to":      p.To,
-		"subject": p.Subject,
-		"body":    p.Body,
+		"to":        p.To,
+		"subject":   p.Subject,
+		"body":      p.Body,
+		"sessionId": p.SessionID,
 	}
 	if p.ThreadKey != "" {
 		body["threadKey"] = p.ThreadKey

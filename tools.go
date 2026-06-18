@@ -84,21 +84,59 @@ func (c *ToolsClient) List(ctx context.Context) ([]ToolSummary, error) {
 
 // InvokeToolParams configures a single tool invocation.
 type InvokeToolParams struct {
-	Name      string `json:"name"`
-	Args      any    `json:"args,omitempty"`
-	TimeoutMS int    `json:"timeoutMs,omitempty"`
+	Name       string `json:"name"`
+	SessionID  string `json:"sessionId"`
+	Args       any    `json:"args,omitempty"`
+	TimeoutMS  int    `json:"timeoutMs,omitempty"`
+	ApprovalID string `json:"approvalId,omitempty"`
 }
 
-// InvokeResult is the response from Invoke. Status is the underlying tool's
-// HTTP status (0 on network error). Result is the decoded response body.
+// InvokeResult is either a tool HTTP response or a waiting approval.
 type InvokeResult struct {
-	Status int             `json:"status"`
-	Result json.RawMessage `json:"result"`
+	Status     int             `json:"status,omitempty"`
+	Result     json.RawMessage `json:"result,omitempty"`
+	ApprovalID string          `json:"approvalId,omitempty"`
+	Reason     string          `json:"reason,omitempty"`
+}
+
+func (r InvokeResult) WaitingApproval() bool { return r.ApprovalID != "" }
+
+func (r *InvokeResult) UnmarshalJSON(b []byte) error {
+	var raw struct {
+		Status     json.RawMessage `json:"status"`
+		Result     json.RawMessage `json:"result"`
+		ApprovalID string          `json:"approvalId"`
+		Reason     string          `json:"reason"`
+	}
+	if err := json.Unmarshal(b, &raw); err != nil {
+		return err
+	}
+	if len(raw.Status) > 0 {
+		var statusInt int
+		if err := json.Unmarshal(raw.Status, &statusInt); err == nil {
+			r.Status = statusInt
+		} else {
+			var statusString string
+			if err := json.Unmarshal(raw.Status, &statusString); err != nil {
+				return err
+			}
+			if statusString != "waiting_approval" {
+				return fmt.Errorf("unknown invokeTool status %q", statusString)
+			}
+		}
+	}
+	r.Result = raw.Result
+	r.ApprovalID = raw.ApprovalID
+	r.Reason = raw.Reason
+	return nil
 }
 
 // Invoke is agent-only: dispatches the tool server-side with creds
 // auto-injected and the call audited. Preferred over GetCredential.
 func (c *ToolsClient) Invoke(ctx context.Context, p InvokeToolParams) (*InvokeResult, error) {
+	if p.SessionID == "" {
+		return nil, fmt.Errorf("sessionId is required")
+	}
 	raw, err := callableCall(ctx, c.httpClient, c.baseURL, "invokeTool", c.idToken, p)
 	if err != nil {
 		return nil, err
