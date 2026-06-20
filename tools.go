@@ -148,9 +148,8 @@ func (c *ToolsClient) Invoke(ctx context.Context, p InvokeToolParams) (*InvokeRe
 	return &out, nil
 }
 
-// GetCredential is the escape hatch — decrypts the tool's auth token into
-// agent memory. Every call is audited; prefer Invoke so the plaintext never
-// leaves the control plane.
+// GetCredential is kept for old callers, but production Ujex denies raw
+// credential reads. Use Invoke so credentials stay server-side.
 func (c *ToolsClient) GetCredential(ctx context.Context, name string) (string, error) {
 	raw, err := callableCall(ctx, c.httpClient, c.baseURL, "getToolCredential", c.idToken, map[string]string{"name": name})
 	if err != nil {

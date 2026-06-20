@@ -96,13 +96,13 @@ if !ok {
 
 Use Go for the Postbox edge of the golden path: send/receive agent mail,
 request human approval with `RequireHuman: true`, and inspect auth or
-prompt-injection verdicts on inbound messages. Recall memory and owner-scoped
+prompt-injection risk signals on inbound messages. Memory and owner-scoped
 Audit are available through the dashboard, CLI, and TypeScript client while the
 Go SDK remains Postbox-focused.
 
 ## Free tier
 
-Free: 100 sends/month plus approvals, audit, and Recall memory, no card. [ujex.dev](https://ujex.dev).
+Free: 100 sends/month plus approvals, audit, and Memory, no card. [ujex.dev](https://ujex.dev).
 
 ## License
 
