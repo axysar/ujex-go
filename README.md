@@ -51,6 +51,9 @@ func main() {
 | `client.ListMessages(ctx, ListMessagesParams)` | List inbound / outbound messages. |
 | `client.ReadMessage(ctx, agentID, messageID)` | Full message body + auth verdicts + pi_score. |
 | `client.ListInboxes(ctx, agentID)` | Provisioned mailboxes. |
+| `postbox.NewToolsClient(idToken)` | Tool registry/invoke client for Firebase-authenticated sessions. |
+| `tools.Invoke(ctx, InvokeToolParams)` | Server-side tool dispatch with required `SessionID`, approval binding, and credential injection. |
+| `tools.GetCredential(ctx, name)` | Compatibility stub; returns an error because raw credentials stay server-side. |
 | `postbox.PlusAddress(baseInbox, taskID)` | Build `base+task@domain`. |
 | `postbox.ParsePlusAddress(addr)` | Split into `(base, taskID, domain, ok)`. |
 | `postbox.VerifySignature(rawBody, signature, secret)` | Timing-safe HMAC-SHA256 check on inbound webhooks. |
@@ -94,11 +97,11 @@ if !ok {
 
 ## Core loop
 
-Use Go for the Postbox edge of the golden path: send/receive agent mail,
-request human approval with `RequireHuman: true`, and inspect auth or
-prompt-injection risk signals on inbound messages. Memory and owner-scoped
-Audit are available through the dashboard, CLI, and TypeScript client while the
-Go SDK remains Postbox-focused.
+Use Go for the Postbox and Tools edge of the golden path: send/receive agent
+mail, request human approval with `RequireHuman: true`, inspect auth or
+prompt-injection risk signals on inbound messages, and invoke registered tools
+without exposing raw credentials. Memory and owner-scoped Audit remain available
+through the dashboard, CLI, and TypeScript client.
 
 ## Free tier
 
