@@ -1,0 +1,5 @@
+[allowlist]
+description = "Public Firebase browser key; server secrets must never be allowlisted."
+regexes = [
+  '''AIzaSyCWJzLBaXapTm9TAqQMmtNWT4GxcPO5H9M''',
+]

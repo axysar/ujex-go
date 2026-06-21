@@ -319,6 +319,12 @@ func TestNewIdempotencyKeyShape(t *testing.T) {
 	}
 }
 
+func TestSDKUserAgentVersion(t *testing.T) {
+	if sdkUserAgent != "ujex-postbox-go/0.2.2" {
+		t.Fatalf("sdkUserAgent = %q", sdkUserAgent)
+	}
+}
+
 // asErr is a trivial errors.As helper with generics sugar.
 func asErr[T error](err error, target *T) bool {
 	for err != nil {

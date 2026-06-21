@@ -51,7 +51,7 @@ const (
 
 	defaultIdentityToolkitURL = "https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken"
 
-	sdkUserAgent = "ujex-postbox-go/0.2.0"
+	sdkUserAgent = "ujex-postbox-go/0.2.2"
 )
 
 // Options configures a Client. DeviceKey is required; AgentID can be supplied
