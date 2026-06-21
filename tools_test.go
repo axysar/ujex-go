@@ -54,3 +54,10 @@ func TestToolsInvokeWaitingApproval(t *testing.T) {
 		t.Fatalf("bad waiting approval decode: %+v", out)
 	}
 }
+
+func TestToolsGetCredentialFailsBeforeNetwork(t *testing.T) {
+	c := NewToolsClient("id-token")
+	if token, err := c.GetCredential(context.Background(), "search"); err == nil || token != "" {
+		t.Fatalf("expected local denial, got token=%q err=%v", token, err)
+	}
+}
